@@ -1,1 +1,154 @@
 
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zemen Online Bingo</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #171717;
+  color: white;
+  text-align: center;
+}
+header {
+  background: #c40020;
+  padding: 22px 10px;
+}
+h1 { margin: 0; }
+.container {
+  max-width: 420px;
+  margin: 20px auto;
+  padding: 15px;
+}
+button {
+  background: #e00025;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 18px;
+  margin: 7px;
+  font-size: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 5px;
+  margin: 15px 0;
+}
+th {
+  background: #c40020;
+  padding: 12px 3px;
+  font-size: 21px;
+}
+td {
+  background: white;
+  color: #111;
+  border-radius: 7px;
+  padding: 13px 2px;
+  font-weight: bold;
+  font-size: 17px;
+}
+td.marked {
+  background: #13a45b;
+  color: white;
+}
+#number {
+  font-size: 48px;
+  color: #ffcc00;
+  margin: 15px;
+}
+#called {
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎱 ዘመን ኦንላይን ቢንጎ</h1>
+  <p>ZEMEN ONLINE BINGO</p>
+</header>
+
+<div class="container">
+  <h2>የእርስዎ ቢንጎ ካርድ</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>B</th><th>I</th><th>N</th><th>G</th><th>O</th>
+      </tr>
+    </thead>
+    <tbody id="card"></tbody>
+  </table>
+
+  <button onclick="newCard()">አዲስ ካርድ</button>
+  <button onclick="drawNumber()">ቁጥር ጥራ</button>
+
+  <div id="number">--</div>
+  <h3>የወጡ ቁጥሮች</h3>
+  <p id="called">ገና ቁጥር አልወጣም</p>
+</div>
+
+<script>
+let called = [];
+let ranges = [
+  [1,15],[16,30],[31,45],[46,60],[61,75]
+];
+
+function newCard() {
+  called = [];
+  document.getElementById("number").textContent = "--";
+  document.getElementById("called").textContent =
+    "ገና ቁጥር አልወጣም";
+
+  let columns = ranges.map(([min,max]) => {
+    let nums = [];
+    while(nums.length < 5) {
+      let n = Math.floor(Math.random()*(max-min+1))+min;
+      if(!nums.includes(n)) nums.push(n);
+    }
+    return nums;
+  });
+
+  let html = "";
+  for(let r=0; r<5; r++) {
+    html += "<tr>";
+    for(let c=0; c<5; c++) {
+      let value = (r===2 && c===2) ? "FREE" : columns[c][r];
+      html += `<td onclick="this.classList.toggle('marked')">${value}</td>`;
+    }
+    html += "</tr>";
+  }
+  document.getElementById("card").innerHTML = html;
+}
+
+function drawNumber() {
+  if(called.length >= 75) {
+    alert("ሁሉም ቁጥሮች ወጥተዋል!");
+    return;
+  }
+
+  let n;
+  do {
+    n = Math.floor(Math.random()*75)+1;
+  } while(called.includes(n));
+
+  called.push(n);
+  let letter = n<=15 ? "B" :
+               n<=30 ? "I" :
+               n<=45 ? "N" :
+               n<=60 ? "G" : "O";
+
+  document.getElementById("number").textContent =
+    letter + " - " + n;
+  document.getElementById("called").textContent =
+    called.join(" , ");
+}
+
+newCard();
+</script>
+</body>
+</html>
+
